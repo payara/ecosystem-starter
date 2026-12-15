@@ -318,6 +318,15 @@ public class StarterPageActions {
         PlaywrightAssertions.assertThat(locators.searchERDiagram.get()).hasValue(value);
     }
 
+    // Text that is no sample asks for a new diagram: typed in the search field, then Enter.
+    public void generateERDiagram(String description) {
+        locators.searchERDiagramInput.get().click();
+        locators.searchERDiagramInput.get().fill(description);
+        PlaywrightAssertions.assertThat(locators.diagramBlock.get().locator(".combobox__empty"))
+                .hasText("Press Enter to generate “" + description + "”");
+        locators.searchERDiagramInput.get().press("Enter");
+    }
+
     public void enableGenerateJPA() {
         if (!locators.generateJPA.get().isChecked()) {
             locators.generateJPA.get().click();

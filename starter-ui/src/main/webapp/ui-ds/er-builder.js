@@ -247,6 +247,7 @@ function initErBuilder() {
 	const closeButton = dialog.querySelector('.close');
 	const progress = byId('loadingBarAI');
 	const status = byId('erStatus');
+	const stepStatus = byId('erStepStatus');
 	const versionText = byId('erVersion');
 	const previousButton = byId('prevERDiagram');
 	const nextButton = byId('nextERDiagram');
@@ -274,6 +275,10 @@ function initErBuilder() {
 	function setStatus(message, isError = false) {
 		status.textContent = message;
 		status.classList.toggle('er-builder__status--error', isError);
+		// The step's search field has no dialog around it, so it shows the same line.
+		stepStatus.textContent = message;
+		stepStatus.hidden = message === '';
+		stepStatus.classList.toggle('form__hint--error', isError);
 	}
 
 	function setBusy(busy) {
@@ -306,7 +311,9 @@ function initErBuilder() {
 	for (const select of selects) {
 		select.replaceChildren(new Option('', ''), ...SAMPLES.map((name) => new Option(name, name)));
 	}
-	const pickers = selects.map((select) => initCombobox(select));
+	// Enter on text that is not a sample asks the AI for a new diagram of that name.
+	const createFromText = (text) => (state.busy ? undefined : generate(text));
+	const pickers = selects.map((select) => initCombobox(select, { onCreate: createFromText }));
 
 	function showPicked(name) {
 		for (const select of selects) select.value = name;

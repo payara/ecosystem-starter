@@ -114,6 +114,8 @@ public class StarterPageLocators {
     // The native select holds the value; the page shows a search field with suggestions over it.
     public final Supplier<Locator> searchERDiagram = () -> diagramBlock.get().locator("select#mermaidErDiagramList");
     public final Supplier<Locator> searchERDiagramInput = () -> diagramBlock.get().locator("input[role='combobox']");
+    public final Supplier<Locator> erStepStatus = () -> diagramBlock.get().locator("#erStepStatus");
+    public final Supplier<Locator> erDiagramCode = () -> diagramBlock.get().locator("textarea#erDiagram");
     public final Supplier<Locator> diagramPreviewButton = () -> diagramBlock.get().locator("button.button");
     public final Supplier<Locator> generateJPA = () -> diagramBlock.get().locator("label[for='generateJpa']");
     public final Supplier<Locator> jpaSubPackage = () -> diagramBlock.get().locator("input#jpaSubpackage");

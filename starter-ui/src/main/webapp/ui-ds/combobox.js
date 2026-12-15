@@ -45,12 +45,14 @@
  * `change`. The field looks like the payara-ds SearchField (search glyph, clear button);
  * suggestions open in a dropdown panel like the Combobox's. One value, shown as the field's
  * text: typing filters, Arrow keys move, Enter picks, Escape closes (or clears when closed).
+ * With an `onCreate(text)` option, Enter on text that matches no suggestion calls it instead,
+ * so the page can make a new choice from that text (the field keeps the text until it settles).
  */
 const icon = (name) =>
 	`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-ds/icons.svg#${name}"></use></svg>`;
 let comboboxCount = 0;
 
-export function initCombobox(select) {
+export function initCombobox(select, { onCreate } = {}) {
 	const id = `combobox-${++comboboxCount}`;
 	const label = select.id ? document.querySelector(`label[for="${select.id}"]`) : null;
 	const placeholder = select.dataset.comboboxPlaceholder || 'Search...';
@@ -129,7 +131,7 @@ export function initCombobox(select) {
 			const empty = document.createElement('li');
 			empty.className = 'combobox__empty';
 			empty.setAttribute('role', 'presentation');
-			empty.textContent = emptyText;
+			empty.textContent = onCreate && query ? `Press Enter to generate “${input.value.trim()}”` : emptyText;
 			list.append(empty);
 		}
 		status.textContent = query ? `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}` : '';
@@ -178,6 +180,15 @@ export function initCombobox(select) {
 		renderValue();
 	}
 
+	// The field keeps the typed text while onCreate works, then shows the chosen value again.
+	function create(text) {
+		close();
+		Promise.resolve(onCreate(text)).finally(() => {
+			typing = false;
+			renderValue();
+		});
+	}
+
 	// Leaving the field: an exact name picks it, an emptied field clears, anything else
 	// falls back to the chosen value.
 	function settle() {
@@ -221,6 +232,7 @@ export function initCombobox(select) {
 				// Never let Enter submit the form from here.
 				event.preventDefault();
 				if (open && highlight >= 0 && filtered[highlight]) choose(filtered[highlight].value);
+				else if (onCreate && typing && input.value.trim() !== '') create(input.value.trim());
 				else openList();
 				break;
 			case 'Escape':

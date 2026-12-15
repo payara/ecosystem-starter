@@ -1211,6 +1211,14 @@ button.tab-group__tab {
   display: none;
 }
 
+.form__hint--block {
+  display: block;
+}
+
+.form__hint--error {
+  color: var(--color-feedback-error-strong);
+}
+
 /* ============================== Sections of a step ============================== */
 /* The Features step groups its options in sections: a fieldset headed by its title and help icon
    (aria-labelledby names the group by the title alone, without the help text). */
